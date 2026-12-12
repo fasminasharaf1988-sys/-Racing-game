@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AZE Racing 3D</title>
+<meta name="claude:search" content="AZE Racing 3D is a 3D car game that runs in the browser. You log in, pick from eight cars in a garage, repaint them in any colour, then drive an endless road dodging traffic and collecting coins. Similar to a mobile endless racer. Created by aze, presented by aze.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;--bg:#0b1020;--fg:#fff;--ac:#ff4d2e;--pn:rgba(10,14,28,.72);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#fff}}
+:root[data-theme="dark"]{--bg:#0b1020;--fg:#fff}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.scr.on{display:flex}
+.pn{background:var(--pn);backdrop-filter:blur(8px);border-radius:18px;padding:20px;width:min(92vw,340px);display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:2.4rem;letter-spacing:.08em;font-style:italic}h1 span{color:var(--ac)}
+h2{margin:0}
+input{padding:13px;border-radius:12px;border:1px solid #556;background:#0008;color:#fff;font-size:1rem;-webkit-user-select:text;user-select:text}
+.b{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:1.05rem;font-weight:700;cursor:pointer}
+.b.g{background:#2a3350}
+.cr{font-size:.8rem;opacity:.8;line-height:1.5}
+.cr b{color:var(--ac)}
+.top{justify-content:flex-start;pointer-events:none}.top>*{pointer-events:auto}
+#gar{justify-content:flex-end}
+.sw{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sw i{width:30px;height:30px;border-radius:50%;border:2px solid #fff8;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+.bar{height:7px;background:#fff3;border-radius:4px;flex:1}.bar div{height:100%;background:var(--ac);border-radius:4px}
+.st{display:flex;gap:8px;align-items:center;font-size:.8rem}.st span{width:62px;text-align:left}
+#hud{justify-content:flex-start;align-items:stretch;pointer-events:none;flex-direction:row;gap:8px;font-weight:800;font-size:1.1rem;text-shadow:0 2px 6px #000}
+#hud div{background:var(--pn);padding:8px 12px;border-radius:12px}
+#ctl{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;display:none;justify-content:space-between;padding:0 18px}
+#ctl.on{display:flex}
+#ctl button{width:42vw;max-width:200px;height:90px;font-size:2.4rem;border:0;border-radius:20px;background:#ffffff30;color:#fff;backdrop-filter:blur(4px)}
+</style></head><body>
+<canvas id="c"></canvas>
+
+<div class="scr on" id="spl" style="background:radial-gradient(#1b2a55,#05070f)">
+<h1>AZE <span>RACING</span> 3D</h1><div style="font-size:3rem">🏎️</div>
+<div class="cr">Created by <b>aze</b><br>Presented by <b>aze</b></div>
+<div class="cr">Tap to start</div></div>
+
+<div class="scr" id="log"><h1>AZE <span>RACING</span></h1>
+<div class="pn"><h2>Login</h2>
+<input id="un" placeholder="Username" autocomplete="off"><input id="pw" type="password" placeholder="Password">
+<div id="msg" class="cr"></div>
+<button class="b" id="bl">Login / Sign up</button><button class="b g" id="bg">Play as guest</button></div>
+<div class="cr">Created by <b>aze</b> · Presented by <b>aze</b></div></div>
+
+<div class="scr" id="men" style="justify-content:flex-start;padding-top:8vh"><h1>AZE <span>RACING</span></h1>
+<div id="hi" class="cr"></div>
+<div class="pn" style="margin-top:auto"><button class="b" id="bp">▶ Play</button><button class="b g" id="bgar">🔧 Garage &amp; Paint</button><button class="b g" id="bo">Logout</button>
+<div class="cr">Created by <b>aze</b><br>Presented by <b>aze</b></div></div></div>
+
+<div class="scr" id="gar"><div class="pn" style="width:min(94vw,400px)">
+<div class="row"><button class="b g" id="pv">◀</button><h2 id="cn" style="flex:1"></h2><button class="b g" id="nx">▶</button></div>
+<div id="stats"></div>
+<div class="cr">Paint</div><div class="sw" id="sw"></div>
+<div class="row"><input type="color" id="cc" style="height:44px;width:60px;padding:2px"><button class="b g" id="gb" style="flex:1">Back</button><button class="b" id="gd" style="flex:1">Drive</button></div></div></div>
+
+<div class="scr top" id="hud"><div id="sc">0</div><div id="sp">0 km/h</div><div id="co">🪙 0</div></div>
+<div id="ctl"><button id="lf">◀</button><button id="rt">▶</button></div>
+
+<div class="scr" id="ovr" style="background:#000a"><div class="pn"><h2>Crash! 💥</h2><div id="res"></div>
+<button class="b" id="br">Retry</button><button class="b g" id="bm">Menu</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const cam=new T.PerspectiveCamera(55,1,.1,300);
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+function lights(s){s.add(new T.HemisphereLight(0xbcd4ff,0x223,.9));const d=new T.DirectionalLight(0xffffff,.9);d.position.set(5,10,6);s.add(d)}
+const CARS=[
+{n:'Aze Hatch',w:1.8,l:3.6,h:.55,ch:.5,cl:1.8,co:.2,sp:0,spd:36,c:'#2e86ff'},
+{n:'City Cruiser',w:1.9,l:4.2,h:.6,ch:.5,cl:2,co:.1,sp:0,spd:40,c:'#27c46b'},
+{n:'Pickup Pro',w:2.1,l:4.8,h:.8,ch:.55,cl:1.6,co:-.9,sp:0,spd:44,c:'#f2b01e'},
+{n:'Street Racer',w:1.9,l:4.1,h:.5,ch:.42,cl:1.7,co:.3,sp:1,spd:48,c:'#ff4d2e'},
+{n:'Rally GT',w:1.9,l:4,h:.65,ch:.5,cl:1.9,co:.2,sp:1,spd:50,c:'#8a4dff'},
+{n:'Muscle X',w:2,l:4.5,h:.62,ch:.45,cl:1.8,co:.3,sp:1,spd:54,c:'#111111'},
+{n:'Super Aze',w:2,l:4.3,h:.42,ch:.38,cl:1.6,co:.2,sp:1,spd:60,c:'#ff2e93'},
+{n:'Hyper One',w:2,l:4.4,h:.38,ch:.34,cl:1.5,co:.25,sp:1,spd:68,c:'#e8e8e8'}];
+const COLS=['#ff4d2e','#ff2e93','#8a4dff','#2e86ff','#18c8d8','#27c46b','#f2b01e','#ff8a1e','#e8e8e8','#111111'];
+function mk(d,col){
+ const g=new T.Group(),P=new T.MeshStandardMaterial({color:col,metalness:.6,roughness:.35}),
+ G=new T.MeshStandardMaterial({color:0x111a24,metalness:.9,roughness:.1}),
+ K=new T.MeshStandardMaterial({color:0x111111}),
+ B=(w,h,l,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,l),m);o.position.set(x,y,z);g.add(o);return o};
+ B(d.w,d.h,d.l,P,0,.35+d.h/2,0);
+ B(d.w*.86,d.ch,d.cl,G,0,.35+d.h+d.ch/2,d.co);
+ B(d.w*.88,.06,d.cl+.02,P,0,.38+d.h+d.ch,d.co);
+ const hl=new T.MeshStandardMaterial({color:0xffee99,emissive:0xffee99}),tl=new T.MeshStandardMaterial({color:0xff1111,emissive:0xff1111});
+ [-1,1].forEach(s=>{B(.4,.15,.05,hl,s*d.w*.3,.35+d.h*.6,-d.l/2);B(.4,.15,.05,tl,s*d.w*.3,.35+d.h*.6,d.l/2);
+  [-1,1].forEach(z=>{const w=new T.Mesh(new T.CylinderGeometry(.38,.38,.3,16),K);w.rotation.z=Math.PI/2;w.position.set(s*d.w/2,.38,z*d.l*.32);g.add(w)})});
+ if(d.sp)B(d.w*.9,.08,.35,P,0,.35+d.h+.35,d.l/2-.2),B(.08,.35,.1,K,-d.w*.3,.35+d.h+.17,d.l/2-.2),B(.08,.35,.1,K,d.w*.3,.35+d.h+.17,d.l/2-.2);
+ g.userData.P=P;return g}
+let S={car:0,col:CARS.map(c=>c.c),best:0,coins:0,user:''},U={};
+try{U=JSON.parse(localStorage.getItem('aze_users')||'{}')}catch(e){}
+function save(){try{U[S.user]=U[S.user]||{};Object.assign(U[S.user],{car:S.car,col:S.col,best:S.best,coins:S.coins});localStorage.setItem('aze_users',JSON.stringify(U))}catch(e){}}
+// garage scene
+const gs=new T.Scene();gs.background=new T.Color(0x0b1020);lights(gs);
+const fl=new T.Mesh(new T.CylinderGeometry(4,4,.2,48),new T.MeshStandardMaterial({color:0x1c2540,metalness:.5,roughness:.4}));fl.position.y=-.1;gs.add(fl);
+const rg=new T.Mesh(new T.TorusGeometry(4,.06,8,64),new T.MeshStandardMaterial({color:0xff4d2e,emissive:0xff4d2e}));rg.rotation.x=Math.PI/2;gs.add(rg);
+const wl=new T.Mesh(new T.PlaneGeometry(60,20),new T.MeshStandardMaterial({color:0x0f1630}));wl.position.set(0,8,-12);gs.add(wl);
+let gc;
+function showCar(){if(gc)gs.remove(gc);gc=mk(CARS[S.car],S.col[S.car]);gc.rotation.y=2.4;gs.add(gc);
+ const d=CARS[S.car];$('cn').textContent=d.n;
+ $('stats').innerHTML=[['Speed',d.spd/68],['Handling',d.sp?.9:.7],['Grip',1-d.h/1.2]].map(a=>`<div class="st"><span>${a[0]}</span><div class="bar"><div style="width:${Math.round(a[1]*100)}%"></div></div></div>`).join('');
+ $('cc').value=S.col[S.car]}
+$('sw').innerHTML=COLS.map(c=>`<i data-c="${c}" style="background:${c}"></i>`).join('');
+function paint(c){S.col[S.car]=c;gc.userData.P.color.set(c);$('cc').value=c;save()}
+$('sw').onclick=e=>{if(e.target.dataset.c)paint(e.target.dataset.c)};
+$('cc').oninput=e=>paint(e.target.value);
+$('pv').onclick=()=>{S.car=(S.car+CARS.length-1)%CARS.length;showCar();save()};
+$('nx').onclick=()=>{S.car=(S.car+1)%CARS.length;showCar();save()};
+// world scene
+const ws=new T.Scene();ws.background=new T.Color(0x16224a);ws.fog=new T.Fog(0x16224a,40,150);lights(ws);
+const gr=new T.Mesh(new T.PlaneGeometry(300,400),new T.MeshStandardMaterial({color:0x14301f}));gr.rotation.x=-Math.PI/2;gr.position.set(0,-.02,-120);ws.add(gr);
+const rd=new T.Mesh(new T.PlaneGeometry(12,400),new T.MeshStandardMaterial({color:0x2a2d36}));rd.rotation.x=-Math.PI/2;rd.position.set(0,0,-120);ws.add(rd);
+[-6,6].forEach(x=>{const e=new T.Mesh(new T.BoxGeometry(.25,.1,400),new T.MeshStandardMaterial({color:0xffffff}));e.position.set(x,.05,-120);ws.add(e)});
+const dg=new T.BoxGeometry(.2,.02,3),dm=new T.MeshBasicMaterial({color:0xdddddd}),dashes=[],scen=[];
+for(let i=0;i<12;i++)[-3,0,3].forEach(x=>{const m=new T.Mesh(dg,dm);m.position.set(x,.03,-i*8+4);ws.add(m);dashes.push(m)});
+const tg=new T.ConeGeometry(1.4,4,8),tm=new T.MeshStandardMaterial({color:0x1f7a3a}),kg=new T.CylinderGeometry(.25,.25,1.2,6),km=new T.MeshStandardMaterial({color:0x5a3a1e});
+for(let i=0;i<14;i++)[-1,1].forEach(s=>{const t=new T.Group(),a=new T.Mesh(tg,tm),b=new T.Mesh(kg,km);a.position.y=3;b.position.y=.6;t.add(a,b);t.position.set(s*(9+Math.random()*7),0,-i*7);ws.add(t);scen.push(t)});
+const LN=[-4.5,-1.5,1.5,4.5],cg=new T.CylinderGeometry(.5,.5,.12,16),cm=new T.MeshStandardMaterial({color:0xffcc00,emissive:0x886600,metalness:.8});
+let pc,px,v,dist,coins,tr=[],cn=[],tt,L_=0,R_=0,alive=false,mode='splash';
+function startGame(){
+ [...tr,...cn].forEach(o=>ws.remove(o));tr=[];cn=[];if(pc)ws.remove(pc);
+ pc=mk(CARS[S.car],S.col[S.car]);pc.position.z=0;ws.add(pc);px=0;v=0;dist=0;coins=0;tt=1;alive=true;
+ go('hud');$('ctl').classList.add('on');mode='play'}
+function upd(dt){
+ const d=CARS[S.car];if(alive){v+=(d.spd-v)*dt*.35;
+ const st=R_-L_;px=Math.max(-5,Math.min(5,px+st*dt*(9+v*.1)));pc.position.x=px;pc.rotation.y=-st*.15;dist+=v*dt}
+ else v*=.96;
+ dashes.forEach(m=>{m.position.z+=v*dt;if(m.position.z>12)m.position.z-=96});
+ scen.forEach(m=>{m.position.z+=v*dt;if(m.position.z>14)m.position.z-=98});
+ if(alive){tt-=dt;if(tt<=0){tt=Math.max(.45,1.3-dist/4000)*(.7+Math.random()*.6);
+  const x=LN[Math.random()*4|0];
+  if(Math.random()<.3){const c=new T.Mesh(cg,cm);c.rotation.x=Math.PI/2;c.position.set(x,1,-150);ws.add(c);cn.push(c)}
+  else{const c=mk(CARS[Math.random()*6|0],COLS[Math.random()*COLS.length|0]);c.position.set(x,0,-150);c.userData.s=12+Math.random()*10;ws.add(c);tr.push(c)}}
+ for(let i=tr.length-1;i>=0;i--){const o=tr[i];o.position.z+=(v-o.userData.s)*dt;
+  if(o.position.z>15){ws.remove(o);tr.splice(i,1)}
+  else if(Math.abs(o.position.x-px)<1.9&&Math.abs(o.position.z)<4)crash()}
+ for(let i=cn.length-1;i>=0;i--){const o=cn[i];o.position.z+=v*dt;o.rotation.z+=dt*4;
+  if(o.position.z>15){ws.remove(o);cn.splice(i,1)}
+  else if(Math.abs(o.position.x-px)<1.5&&Math.abs(o.position.z)<2.2){ws.remove(o);cn.splice(i,1);coins++}}}
+ cam.position.set(px*.6,3.6,7.5);cam.lookAt(px*.6,1,-10);
+ $('sc').textContent=Math.floor(dist/10);$('sp').textContent=Math.round(v*3.6)+' km/h';$('co').textContent='🪙 '+coins}
+function crash(){alive=false;const s=Math.floor(dist/10)+coins*10;
+ if(s>S.best)S.best=s;S.coins+=coins;save();
+ $('res').innerHTML=`Score <b>${s}</b><br>Best ${S.best} · Coins ${S.coins}`;$('ctl').classList.remove('on');setTimeout(()=>{go('ovr')},700)}
+// UI
+function go(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+ if(id==='hud')return;mode=id;$('ctl').classList.remove('on');
+ if(id==='men')$('hi').textContent=(S.user||'Guest')+' · Best '+S.best+' · 🪙 '+S.coins}
+function enter(u){S.user=u;const r=U[u];if(r){S.car=r.car||0;S.col=r.col||S.col;S.best=r.best||0;S.coins=r.coins||0}showCar();go('men')}
+$('spl').onclick=()=>go('log');
+$('bl').onclick=()=>{const u=$('un').value.trim(),p=$('pw').value;
+ if(u.length<2||p.length<3){$('msg').textContent='Username (2+) and password (3+ characters) needed';return}
+ if(U[u]&&U[u].p!==p){$('msg').textContent='Wrong password';return}
+ if(!U[u]){U[u]={p};save()}enter(u)};
+$('bg').onclick=()=>{S.user='';enter('')};
+$('bo').onclick=()=>{$('pw').value='';go('log')};
+$('bp').onclick=startGame;$('br').onclick=startGame;$('bm').onclick=()=>go('men');
+$('bgar').onclick=()=>go('gar');$('gb').onclick=()=>go('men');$('gd').onclick=startGame;
+const hold=(id,f)=>{const e=$(id);e.onpointerdown=()=>f(1);e.onpointerup=e.onpointerleave=e.onpointercancel=()=>f(0)};
+hold('lf',x=>L_=x);hold('rt',x=>R_=x);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')L_=1;if(e.key==='ArrowRight'||e.key==='d')R_=1});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')L_=0;if(e.key==='ArrowRight'||e.key==='d')R_=0});
+showCar();
+let last=performance.now();
+(function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;
+ if(mode==='play'||(mode==='ovr'&&pc)){upd(dt);R.render(ws,cam)}
+ else{gc.rotation.y+=dt*.6;cam.position.set(mode==='gar'?0:3,mode==='gar'?2.6:2.2,mode==='gar'?8.5:7);cam.lookAt(0,mode==='gar'?1.6:.7,0);R.render(gs,cam)}})(last);
+</script></body></html>
